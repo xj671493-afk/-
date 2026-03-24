@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>東京7天深度之旅 · 互動行程規劃</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Shippori+Mincho:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1108;
+    --paper: #f5f0e8;
+    --red: #c0392b;
+    --gold: #b8860b;
+    --light-gold: #d4a017;
+    --muted: #7a6e60;
+    --border: #d4c9b0;
+    --green: #27ae60;
+    --blue: #2980b9;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--paper); color:var(--ink); font-family:'Noto Serif TC',serif; overflow-x:hidden; }
+
+/* HERO */
+.hero {
+position:relative; height:60vh; min-height:400px;
+display:flex; flex-direction:column; align-items:center; justify-content:center;
+background:var(–ink); overflow:hidden;
+}
+.hero-bg {
+position:absolute; inset:0;
+background: radial-gradient(ellipse at 20% 50%, rgba(192,57,43,0.15) 0%, transparent 60%),
+radial-gradient(ellipse at 80% 30%, rgba(184,134,11,0.1) 0%, transparent 50%), #1a1108;
+}
+.hero-jp {
+font-family:‘Shippori Mincho’,serif; font-size:clamp(3.5rem,10vw,7rem); font-weight:700;
+color:var(–paper); letter-spacing:0.2em; line-height:1; position:relative; z-index:2;
+animation:fadeDown 1s ease both;
+}
+.hero-sub {
+font-family:‘Space Mono’,monospace; font-size:0.75rem; color:var(–light-gold);
+letter-spacing:0.4em; text-transform:uppercase; margin-top:1rem;
+position:relative; z-index:2; animation:fadeDown 1s 0.3s ease both;
+}
+.hero-divider { width:50px; height:2px; background:var(–red); margin:1.2rem auto; position:relative; z-index:2; animation:expand 1s 0.5s ease both; transform-origin:center; }
+
+/* TABS NAV */
+.tab-nav {
+background:white; border-bottom:2px solid var(–border);
+display:flex; justify-content:center; flex-wrap:wrap; gap:0;
+position:sticky; top:0; z-index:100; box-shadow:0 2px 12px rgba(0,0,0,0.08);
+}
+.tab-btn {
+padding:1rem 1.8rem; cursor:pointer;
+font-family:‘Space Mono’,monospace; font-size:0.68rem;
+letter-spacing:0.2em; text-transform:uppercase;
+color:var(–muted); border:none; background:none;
+border-bottom:3px solid transparent; margin-bottom:-2px;
+transition:all 0.25s; white-space:nowrap;
+}
+.tab-btn:hover { color:var(–ink); }
+.tab-btn.active { color:var(–red); border-bottom-color:var(–red); }
+
+/* PANELS */
+.panel { display:none; animation:fadeIn 0.4s ease; }
+.panel.active { display:block; }
+
+/* SECTION WRAPPER */
+.section { max-width:1100px; margin:0 auto; padding:4rem 2rem; }
+.section-header { margin-bottom:2.5rem; }
+.section-label {
+font-family:‘Space Mono’,monospace; font-size:0.65rem;
+color:var(–red); letter-spacing:0.35em; text-transform:uppercase; margin-bottom:0.5rem;
+}
+.section-title { font-family:‘Shippori Mincho’,serif; font-size:clamp(1.6rem,3.5vw,2.4rem); font-weight:700; line-height:1.3; }
+.section-title span { color:var(–red); }
+
+/* ═══ PANEL 1: 景點選擇 ═══ */
+.filter-bar {
+display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:2rem;
+}
+.filter-btn {
+padding:0.45rem 1rem; border:1px solid var(–border); background:white;
+font-family:‘Noto Serif TC’,serif; font-size:0.78rem; cursor:pointer;
+border-radius:2px; transition:all 0.2s; color:var(–muted);
+}
+.filter-btn:hover { border-color:var(–red); color:var(–red); }
+.filter-btn.active { background:var(–red); color:white; border-color:var(–red); }
+
+.spots-grid {
+display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:1.2rem;
+}
+.spot-card {
+background:white; border:2px solid var(–border); padding:1.5rem;
+cursor:pointer; position:relative; transition:all 0.25s; overflow:hidden;
+}
+.spot-card::before {
+content:’’; position:absolute; inset:0;
+background:linear-gradient(135deg, rgba(192,57,43,0.04), transparent);
+opacity:0; transition:opacity 0.25s;
+}
+.spot-card:hover { border-color:var(–red); transform:translateY(-3px); box-shadow:0 8px 24px rgba(192,57,43,0.12); }
+.spot-card:hover::before { opacity:1; }
+.spot-card.selected { border-color:var(–green); background:#f0fff4; }
+.spot-card.selected .check { opacity:1; }
+
+.check {
+position:absolute; top:1rem; right:1rem;
+width:24px; height:24px; border-radius:50%;
+background:var(–green); color:white;
+display:flex; align-items:center; justify-content:center;
+font-size:0.75rem; opacity:0; transition:opacity 0.25s;
+}
+.spot-emoji { font-size:2rem; margin-bottom:0.6rem; }
+.spot-name { font-weight:700; font-size:0.95rem; margin-bottom:0.3rem; }
+.spot-area {
+font-family:‘Space Mono’,monospace; font-size:0.6rem;
+color:var(–muted); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:0.6rem;
+}
+.spot-desc { font-size:0.78rem; color:var(–muted); line-height:1.6; margin-bottom:0.8rem; }
+.spot-meta { display:flex; gap:0.6rem; flex-wrap:wrap; }
+.spot-tag {
+font-family:‘Space Mono’,monospace; font-size:0.58rem;
+padding:0.2rem 0.5rem; border-radius:2px; letter-spacing:0.1em;
+}
+.tag-free { background:#e8f5e9; color:var(–green); border:1px solid #a5d6a7; }
+.tag-paid { background:#fff3e0; color:#e65100; border:1px solid #ffcc80; }
+.tag-food { background:#fce4ec; color:#c62828; border:1px solid #ef9a9a; }
+.tag-nature { background:#e3f2fd; color:#1565c0; border:1px solid #90caf9; }
+.tag-culture { background:#f3e5f5; color:#6a1b9a; border:1px solid #ce93d8; }
+.tag-shop { background:#fff8e1; color:#f57f17; border:1px solid #ffe082; }
+.spot-cost { font-family:‘Space Mono’,monospace; font-size:0.7rem; color:var(–ink); font-weight:700; }
+
+.selection-bar {
+position:sticky; bottom:0; background:var(–ink);
+padding:1rem 2rem; display:flex; align-items:center; justify-content:space-between;
+flex-wrap:wrap; gap:1rem; z-index:50;
+transform:translateY(100%); transition:transform 0.3s ease;
+}
+.selection-bar.show { transform:translateY(0); }
+.sel-info { color:var(–paper); font-size:0.85rem; }
+.sel-info strong { color:var(–light-gold); font-family:‘Space Mono’,monospace; }
+.sel-btn {
+padding:0.7rem 2rem; background:var(–red); color:white;
+border:none; cursor:pointer; font-family:‘Noto Serif TC’,serif;
+font-size:0.85rem; letter-spacing:0.1em; transition:background 0.2s;
+}
+.sel-btn:hover { background:#a93226; }
+
+/* ═══ PANEL 2: 行程規劃 ═══ */
+.day-planner { display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+@media(max-width:720px){ .day-planner { grid-template-columns:1fr; } }
+
+.day-column {
+background:white; border:1px solid var(–border); overflow:hidden;
+}
+.day-header {
+background:var(–ink); padding:1rem 1.5rem;
+display:flex; align-items:center; justify-content:space-between;
+}
+.day-title-sm {
+font-family:‘Shippori Mincho’,serif; color:var(–paper);
+font-size:1rem; font-weight:700;
+}
+.day-num-badge {
+font-family:‘Space Mono’,monospace; font-size:0.6rem;
+color:var(–light-gold); letter-spacing:0.2em;
+}
+
+.slot-list { padding:1rem; }
+.time-slot {
+display:flex; gap:0.8rem; align-items:flex-start;
+padding:0.6rem 0; border-bottom:1px dashed var(–border);
+position:relative;
+}
+.time-slot:last-child { border-bottom:none; }
+.slot-time {
+font-family:‘Space Mono’,monospace; font-size:0.62rem;
+color:var(–muted); min-width:40px; padding-top:0.2rem;
+}
+.slot-dot { width:8px; height:8px; border-radius:50%; background:var(–red); margin-top:0.3rem; flex-shrink:0; }
+.slot-content { flex:1; }
+.slot-name { font-size:0.85rem; font-weight:700; margin-bottom:0.2rem; }
+.slot-note { font-size:0.72rem; color:var(–muted); }
+.slot-remove {
+background:none; border:none; color:var(–muted); cursor:pointer;
+font-size:1rem; line-height:1; padding:0 0.3rem;
+transition:color 0.2s;
+}
+.slot-remove:hover { color:var(–red); }
+.slot-empty {
+text-align:center; padding:2rem 1rem;
+color:var(–muted); font-size:0.8rem;
+border:2px dashed var(–border); margin:0.5rem;
+font-style:italic;
+}
+
+.itinerary-actions { display:flex; gap:1rem; margin-top:2rem; justify-content:flex-end; }
+.action-btn {
+padding:0.7rem 1.8rem; border:none; cursor:pointer;
+font-family:‘Noto Serif TC’,serif; font-size:0.85rem;
+letter-spacing:0.05em; transition:all 0.2s;
+}
+.action-btn.primary { background:var(–red); color:white; }
+.action-btn.primary:hover { background:#a93226; }
+.action-btn.outline { background:white; color:var(–ink); border:1px solid var(–border); }
+.action-btn.outline:hover { border-color:var(–ink); }
+
+/* ═══ PANEL 3: 美食地圖 ═══ */
+.food-categories {
+display:flex; flex-wrap:wrap; gap:0.8rem; margin-bottom:2rem;
+}
+.food-cat-btn {
+padding:0.6rem 1.4rem; border:2px solid var(–border); background:white;
+font-family:‘Noto Serif TC’,serif; font-size:0.82rem; cursor:pointer;
+transition:all 0.25s; display:flex; align-items:center; gap:0.5rem;
+}
+.food-cat-btn:hover { border-color:var(–gold); }
+.food-cat-btn.active { background:var(–ink); color:var(–paper); border-color:var(–ink); }
+
+.food-grid {
+display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:1.2rem;
+}
+.food-card {
+background:white; border:1px solid var(–border); overflow:hidden;
+transition:transform 0.25s, box-shadow 0.25s;
+}
+.food-card:hover { transform:translateY(-4px); box-shadow:0 10px 28px rgba(26,17,8,0.1); }
+.food-thumb {
+height:120px; display:flex; align-items:center; justify-content:center;
+font-size:3.5rem; background:linear-gradient(135deg, #f5f0e8, #ede5d0);
+}
+.food-info { padding:1.2rem; }
+.food-name { font-weight:700; font-size:1rem; margin-bottom:0.3rem; }
+.food-loc {
+font-family:‘Space Mono’,monospace; font-size:0.6rem;
+color:var(–muted); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:0.6rem;
+}
+.food-desc { font-size:0.78rem; color:var(–muted); line-height:1.6; margin-bottom:0.8rem; }
+.food-footer { display:flex; justify-content:space-between; align-items:center; }
+.food-price { font-family:‘Space Mono’,monospace; font-size:0.78rem; font-weight:700; color:var(–red); }
+.food-rating { font-size:0.75rem; color:var(–gold); }
+.food-hidden { display:none; }
+
+/* ═══ PANEL 4: 預算計算機 ═══ */
+.budget-layout { display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+@media(max-width:720px){ .budget-layout { grid-template-columns:1fr; } }
+
+.budget-form { background:white; border:1px solid var(–border); padding:2rem; }
+.budget-form h3 { font-family:‘Shippori Mincho’,serif; font-size:1.2rem; margin-bottom:1.5rem; }
+.form-group { margin-bottom:1.2rem; }
+.form-label {
+font-family:‘Space Mono’,monospace; font-size:0.62rem;
+letter-spacing:0.2em; text-transform:uppercase; color:var(–muted);
+display:block; margin-bottom:0.5rem;
+}
+.form-row { display:flex; align-items:center; gap:1rem; }
+.form-input {
+flex:1; padding:0.6rem 0.8rem; border:1px solid var(–border);
+font-family:‘Space Mono’,monospace; font-size:0.85rem;
+color:var(–ink); outline:none; transition:border-color 0.2s;
+}
+.form-input:focus { border-color:var(–red); }
+input[type=range] {
+flex:1; -webkit-appearance:none; height:4px;
+background:var(–border); border-radius:2px; outline:none;
+}
+input[type=range]::-webkit-slider-thumb {
+-webkit-appearance:none; width:18px; height:18px;
+border-radius:50%; background:var(–red); cursor:pointer;
+}
+.range-val {
+font-family:‘Space Mono’,monospace; font-size:0.8rem;
+color:var(–red); min-width:60px; text-align:right;
+}
+
+.budget-result { background:var(–ink); padding:2rem; color:var(–paper); }
+.budget-result h3 { font-family:‘Shippori Mincho’,serif; font-size:1.2rem; color:var(–paper); margin-bottom:1.5rem; }
+.result-row { display:flex; justify-content:space-between; padding:0.7rem 0; border-bottom:1px solid rgba(212,192,160,0.15); font-size:0.85rem; }
+.result-row:last-of-type { border-bottom:none; }
+.result-label { color:rgba(245,240,232,0.6); }
+.result-val { font-family:‘Space Mono’,monospace; color:var(–light-gold); }
+.result-total {
+margin-top:1.5rem; padding:1.2rem;
+background:rgba(245,240,232,0.05); border:1px solid rgba(192,57,43,0.3);
+text-align:center;
+}
+.total-label { font-size:0.7rem; letter-spacing:0.2em; color:var(–muted); text-transform:uppercase; margin-bottom:0.5rem; }
+.total-val { font-family:‘Space Mono’,monospace; font-size:2rem; color:var(–red); font-weight:700; }
+.total-twd { font-size:0.75rem; color:var(–muted); margin-top:0.3rem; }
+
+/* ═══ PANEL 5: 我的行程 ═══ */
+.my-plan-wrap { max-width:800px; margin:0 auto; }
+.my-day-block { margin-bottom:2rem; }
+.my-day-head {
+background:var(–red); color:white; padding:0.8rem 1.5rem;
+font-family:‘Shippori Mincho’,serif; font-size:1rem; font-weight:700;
+display:flex; justify-content:space-between; align-items:center;
+}
+.my-day-body { background:white; border:1px solid var(–border); border-top:none; }
+.my-item {
+display:flex; gap:1rem; align-items:center;
+padding:1rem 1.5rem; border-bottom:1px solid var(–border);
+}
+.my-item:last-child { border-bottom:none; }
+.my-icon { font-size:1.5rem; }
+.my-name { font-weight:700; font-size:0.9rem; flex:1; }
+.my-cost { font-family:‘Space Mono’,monospace; font-size:0.75rem; color:var(–red); }
+.empty-plan {
+text-align:center; padding:4rem 2rem;
+color:var(–muted); font-size:0.9rem;
+}
+.empty-plan .big { font-size:3rem; margin-bottom:1rem; }
+.share-btn {
+display:inline-block; margin-top:2rem; padding:0.8rem 2.5rem;
+background:var(–red); color:white; border:none; cursor:pointer;
+font-family:‘Noto Serif TC’,serif; font-size:0.9rem; letter-spacing:0.1em;
+transition:background 0.2s;
+}
+.share-btn:hover { background:#a93226; }
+
+/* TOAST */
+.toast {
+position:fixed; bottom:5rem; left:50%; transform:translateX(-50%) translateY(20px);
+background:var(–ink); color:var(–paper); padding:0.8rem 1.8rem;
+font-size:0.82rem; z-index:999; opacity:0; pointer-events:none;
+transition:all 0.3s; border-left:3px solid var(–green);
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ANIMATIONS */
+@keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:none} }
+@keyframes expand { from{transform:scaleX(0)} to{transform:scaleX(1)} }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+
+.hidden { display:none !important; }
+
+@media(max-width:600px){
+.tab-btn { padding:0.8rem 1rem; font-size:0.6rem; }
+.section { padding:2.5rem 1rem; }
+}
+</style>
+
+</head>
+<body>
+
+<!-- HERO -->
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <p class="hero-sub">Interactive Travel Planner · Japan</p>
+  <div class="hero-divider"></div>
+  <h1 class="hero-jp">東　京</h1>
+</div>
+
+<!-- TAB NAV -->
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('spots')">🏯 景點選擇</button>
+  <button class="tab-btn" onclick="switchTab('itinerary')">📅 行程規劃</button>
+  <button class="tab-btn" onclick="switchTab('food')">🍜 美食地圖</button>
+  <button class="tab-btn" onclick="switchTab('budget')">💴 預算計算</button>
+  <button class="tab-btn" onclick="switchTab('myplan')">⭐ 我的行程</button>
+</nav>
+
+<!-- ═══ PANEL: 景點選擇 ═══ -->
+
+<div id="panel-spots" class="panel active">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">01 · Spots</div>
+      <h2 class="section-title">點選你想去的<span>景點</span></h2>
+      <p style="color:var(--muted);font-size:0.82rem;margin-top:0.5rem">點選卡片加入行程，可多選。已選景點將出現在「我的行程」</p>
+    </div>
+
+```
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterSpots('all',this)">全部</button>
+  <button class="filter-btn" onclick="filterSpots('culture',this)">🏯 文化歷史</button>
+  <button class="filter-btn" onclick="filterSpots('nature',this)">🌿 自然風景</button>
+  <button class="filter-btn" onclick="filterSpots('shop',this)">🛍️ 購物娛樂</button>
+  <button class="filter-btn" onclick="filterSpots('free',this)">🆓 免費景點</button>
+</div>
+
+<div class="spots-grid" id="spots-grid"></div>
+```
+
+  </div>
+  <div class="selection-bar" id="sel-bar">
+    <div class="sel-info">已選 <strong id="sel-count">0</strong> 個景點｜預估費用 <strong id="sel-cost">¥0</strong></div>
+    <button class="sel-btn" onclick="switchTab('myplan');updateTab('myplan')">查看我的行程 →</button>
+  </div>
+</div>
+
+<!-- ═══ PANEL: 行程規劃 ═══ -->
+
+<div id="panel-itinerary" class="panel">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">02 · Itinerary</div>
+      <h2 class="section-title">五日<span>行程</span>規劃</h2>
+    </div>
+    <div class="day-planner" id="day-planner"></div>
+    <div class="itinerary-actions">
+      <button class="action-btn outline" onclick="resetDays()">重設行程</button>
+      <button class="action-btn primary" onclick="switchTab('myplan');updateTab('myplan')">確認行程 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PANEL: 美食地圖 ═══ -->
+
+<div id="panel-food" class="panel">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">03 · Food</div>
+      <h2 class="section-title">東京<span>美食</span>精選</h2>
+    </div>
+    <div class="food-categories">
+      <button class="food-cat-btn active" onclick="filterFood('all',this)">🍽️ 全部</button>
+      <button class="food-cat-btn" onclick="filterFood('ramen',this)">🍜 拉麵</button>
+      <button class="food-cat-btn" onclick="filterFood('sushi',this)">🍣 壽司</button>
+      <button class="food-cat-btn" onclick="filterFood('street',this)">🥢 街頭小食</button>
+      <button class="food-cat-btn" onclick="filterFood('set',this)">🍱 定食</button>
+    </div>
+    <div class="food-grid" id="food-grid"></div>
+  </div>
+</div>
+
+<!-- ═══ PANEL: 預算計算機 ═══ -->
+
+<div id="panel-budget" class="panel">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">04 · Budget</div>
+      <h2 class="section-title">旅遊<span>預算</span>計算機</h2>
+    </div>
+    <div class="budget-layout">
+      <div class="budget-form">
+        <h3>輸入你的預算設定</h3>
+        <div class="form-group">
+          <label class="form-label">旅遊天數</label>
+          <div class="form-row">
+            <input type="range" min="3" max="14" value="7" id="days-slider" oninput="calcBudget()">
+            <span class="range-val" id="days-val">7 天</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">住宿等級（每晚）</label>
+          <div class="form-row">
+            <select class="form-input" id="hotel-select" onchange="calcBudget()">
+              <option value="2500">🏠 膠囊旅館 ¥2,500</option>
+              <option value="5000" selected>🏨 商務旅館 ¥5,000</option>
+              <option value="9000">🏩 精品旅館 ¥9,000</option>
+              <option value="15000">🏰 高級飯店 ¥15,000</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">每日餐食預算</label>
+          <div class="form-row">
+            <input type="range" min="500" max="5000" step="500" value="2000" id="food-slider" oninput="calcBudget()">
+            <span class="range-val" id="food-val">¥2,000</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">每日交通預算</label>
+          <div class="form-row">
+            <input type="range" min="500" max="3000" step="100" value="1000" id="trans-slider" oninput="calcBudget()">
+            <span class="range-val" id="trans-val">¥1,000</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">景點門票（總計）</label>
+          <div class="form-row">
+            <input type="range" min="0" max="20000" step="500" value="8000" id="ticket-slider" oninput="calcBudget()">
+            <span class="range-val" id="ticket-val">¥8,000</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">購物預算（總計）</label>
+          <div class="form-row">
+            <input type="range" min="0" max="50000" step="1000" value="10000" id="shop-slider" oninput="calcBudget()">
+            <span class="range-val" id="shop-val">¥10,000</span>
+          </div>
+        </div>
+      </div>
+      <div class="budget-result">
+        <h3>💴 預算明細</h3>
+        <div class="result-row"><span class="result-label">🏨 住宿費</span><span class="result-val" id="r-hotel">—</span></div>
+        <div class="result-row"><span class="result-label">🍱 餐食費</span><span class="result-val" id="r-food">—</span></div>
+        <div class="result-row"><span class="result-label">🚇 交通費</span><span class="result-val" id="r-trans">—</span></div>
+        <div class="result-row"><span class="result-label">🏯 景點門票</span><span class="result-val" id="r-ticket">—</span></div>
+        <div class="result-row"><span class="result-label">🛍️ 購物費</span><span class="result-val" id="r-shop">—</span></div>
+        <div class="result-total">
+          <div class="total-label">7天旅費總計（不含機票）</div>
+          <div class="total-val" id="r-total">¥0</div>
+          <div class="total-twd" id="r-twd">約 NT$ 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PANEL: 我的行程 ═══ -->
+
+<div id="panel-myplan" class="panel">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">05 · My Plan</div>
+      <h2 class="section-title">⭐ 我的<span>行程</span>清單</h2>
+    </div>
+    <div class="my-plan-wrap" id="my-plan-content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const spots = [
+  { id:'senso', name:'淺草寺', area:'淺草', emoji:'⛩️', desc:'東京最古老的寺廟，江戶時代氛圍濃厚，必訪地標。', tags:['culture','free'], cost:0, costLabel:'免費' },
+  { id:'nakamise', name:'仲見世商店街', area:'淺草', emoji:'🏮', desc:'日本最古老商店街，購買傳統點心與伴手禮。', tags:['culture','shop','free'], cost:0, costLabel:'免費（消費另計）' },
+  { id:'skytree', name:'東京晴空塔', area:'押上', emoji:'🗼', desc:'世界最高電波塔之一，俯瞰東京全景，夜景絕美。', tags:['culture'], cost:2100, costLabel:'¥2,100' },
+  { id:'tokyotower', name:'東京鐵塔', area:'港區', emoji:'🏙️', desc:'昭和時代象徵，黃昏與夜晚燈光變化迷人。', tags:['culture'], cost:1200, costLabel:'¥1,200' },
+  { id:'shibuya', name:'澀谷十字路口', area:'澀谷', emoji:'🚦', desc:'全球最繁忙的行人穿越道，人潮壯觀震撼。', tags:['culture','free'], cost:0, costLabel:'免費' },
+  { id:'harajuku', name:'原宿竹下通り', area:'原宿', emoji:'🎀', desc:'日本潮流發源地，個性小店林立，充滿年輕活力。', tags:['shop','free'], cost:0, costLabel:'免費（消費另計）' },
+  { id:'shinjuku', name:'新宿都廳展望台', area:'新宿', emoji:'🌆', desc:'免費俯瞰東京市景，45樓高度夜景令人屏息。', tags:['culture','free'], cost:0, costLabel:'免費' },
+  { id:'ueno', name:'上野公園', area:'上野', emoji:'🌸', desc:'東京最大公園，賞花勝地，博物館群聚集。', tags:['nature','free'], cost:0, costLabel:'免費' },
+  { id:'nikko', name:'日光東照宮', area:'日光（一日遊）', emoji:'⛩️', desc:'世界遺產，精細雕刻宏偉神社，見三猿石雕。', tags:['culture','nature'], cost:1300, costLabel:'¥1,300' },
+  { id:'kegon', name:'華嚴瀑布', area:'日光（一日遊）', emoji:'💧', desc:'97公尺高的雄偉瀑布，搭電梯到底部視角震撼。', tags:['nature'], cost:570, costLabel:'¥570' },
+  { id:'akiba', name:'秋葉原電器街', area:'秋葉原', emoji:'🎮', desc:'電器、動漫、二次元天堂，購物樂趣無窮。', tags:['shop','free'], cost:0, costLabel:'免費（消費另計）' },
+  { id:'odaiba', name:'台場夜景', area:'台場', emoji:'🌉', desc:'彩虹大橋夜景、自由女神像，浪漫必去。', tags:['nature','free'], cost:0, costLabel:'免費' },
+  { id:'memory', name:'思い出横丁', area:'新宿', emoji:'🍢', desc:'昭和風情小巷，串燒居酒屋，烤煙繚繞氛圍絕佳。', tags:['culture','shop'], cost:1500, costLabel:'約¥1,500' },
+  { id:'meiji', name:'明治神宮', area:'原宿', emoji:'🌿', desc:'森林環抱的寧靜神社，都市中難得的自然療癒空間。', tags:['culture','nature','free'], cost:0, costLabel:'免費' },
+  { id:'toyosu', name:'豐洲市場', area:'豐洲', emoji:'🐟', desc:'日本最大魚市場，早晨鮮魚競拍，海鮮早餐必吃。', tags:['culture','free'], cost:0, costLabel:'免費（餐費另計）' },
+];
+
+const foods = [
+  { name:'一蘭拉麵', loc:'全東京多處', emoji:'🍜', desc:'隔板獨食位，豚骨濃郁秘製，深夜靈魂食物。', price:'¥980', rating:'★★★★★', cat:'ramen' },
+  { name:'Uobei迴轉壽司', loc:'澀谷', emoji:'🍣', desc:'新幹線送餐超好玩，¥90/盤起，CP值爆表。', price:'¥90/盤起', rating:'★★★★☆', cat:'sushi' },
+  { name:'Kura壽司', loc:'淺草ROX', emoji:'🍱', desc:'4人吃飽僅¥5,000，觸控點餐，扭蛋趣味。', price:'¥150/盤起', rating:'★★★★☆', cat:'sushi' },
+  { name:'T\'s Tantan純素拉麵', loc:'東京站', emoji:'🌿', desc:'連肉食者都折服！芝麻濃厚湯底，東京站隱藏名店。', price:'¥1,000', rating:'★★★★★', cat:'ramen' },
+  { name:'吉野家牛丼', loc:'全東京', emoji:'🥩', desc:'日本連鎖經典，3分鐘上餐，¥500解決一餐。', price:'¥500', rating:'★★★☆☆', cat:'set' },
+  { name:'築地場外市場', loc:'築地', emoji:'🦐', desc:'鮮魚、海膽、玉子燒，早晨最新鮮的海鮮天堂。', price:'¥500-2,000', rating:'★★★★★', cat:'street' },
+  { name:'淺草仲見世人形燒', loc:'淺草', emoji:'🍡', desc:'現烤人形燒紅豆餅，邊走邊吃最正宗的江戶小點。', price:'¥150/個', rating:'★★★★☆', cat:'street' },
+  { name:'原宿餃子樓', loc:'原宿', emoji:'🥟', desc:'現包現煎，6個¥300超划算，只收現金記得準備。', price:'¥300/6個', rating:'★★★★☆', cat:'street' },
+  { name:'松屋定食', loc:'全東京', emoji:'🍚', desc:'早餐¥290起，24小時營業，旅人深夜救星。', price:'¥290起', rating:'★★★☆☆', cat:'set' },
+  { name:'CoCo壹番屋咖哩', loc:'全東京', emoji:'🍛', desc:'選辣度、選配料，100種組合，日式咖哩代表。', price:'¥700', rating:'★★★★☆', cat:'set' },
+  { name:'東京拉麵街', loc:'東京站一番街', emoji:'🏮', desc:'8家名店聚集地下街，不必跑遍全市一次吃個夠。', price:'¥800-1,200', rating:'★★★★★', cat:'ramen' },
+  { name:'合羽橋道具街', loc:'淺草附近', emoji:'🔪', desc:'廚具、食品模型天堂，紀念品選這裡最特別實用。', price:'—', rating:'★★★★☆', cat:'street' },
+];
+
+const dayData = [
+  { day:1, title:'淺草文化歷史日', tag:'文化', items:[
+    {time:'07:00', name:'淺草寺晨景', note:'免費，早去人少'},
+    {time:'09:00', name:'仲見世商店街', note:'購伴手禮'},
+    {time:'12:00', name:'Kura迴轉壽司午餐', note:'¥1,500 / 人'},
+    {time:'17:00', name:'東京晴空塔夜景', note:'¥2,100'}
+  ]},
+  { day:2, title:'新宿購物娛樂日', tag:'購物', items:[
+    {time:'09:00', name:'都廳展望台', note:'免費俯瞰全東京'},
+    {time:'11:00', name:'新宿百貨逛街', note:'消費另計'},
+    {time:'18:30', name:'思い出横丁晚餐', note:'串燒¥1,500'}
+  ]},
+  { day:3, title:'澀谷原宿潮流日', tag:'潮流', items:[
+    {time:'10:00', name:'澀谷十字路口', note:'免費打卡'},
+    {time:'12:00', name:'Uobei迴轉壽司', note:'¥90/盤起'},
+    {time:'14:00', name:'竹下通り逛街', note:'潮流品牌'},
+    {time:'18:00', name:'原宿餃子樓', note:'6個¥300'}
+  ]},
+  { day:4, title:'日光自然一日遊', tag:'自然', items:[
+    {time:'07:30', name:'東武淺草站出發', note:'約2小時車程'},
+    {time:'10:00', name:'華嚴瀑布', note:'¥570'},
+    {time:'14:00', name:'日光東照宮', note:'¥1,300 世界遺產'}
+  ]},
+  { day:5, title:'東京鐵塔美食日', tag:'美食', items:[
+    {time:'09:00', name:'築地場外市場', note:'海鮮早餐'},
+    {time:'12:00', name:'T\'s Tantan拉麵', note:'¥1,000 東京站'},
+    {time:'16:30', name:'東京鐵塔', note:'¥1,200 黃昏+夜景'}
+  ]},
+];
+
+// ── STATE ──
+let selected = new Set();
+let myDays = JSON.parse(JSON.stringify(dayData));
+
+// ── RENDER SPOTS ──
+function renderSpots(filter='all') {
+  const grid = document.getElementById('spots-grid');
+  const filtered = filter === 'all' ? spots : spots.filter(s => s.tags.includes(filter));
+  grid.innerHTML = filtered.map(s => `
+    <div class="spot-card ${selected.has(s.id)?'selected':''}" onclick="toggleSpot('${s.id}')" id="sc-${s.id}">
+      <div class="check">✓</div>
+      <div class="spot-emoji">${s.emoji}</div>
+      <div class="spot-name">${s.name}</div>
+      <div class="spot-area">${s.area}</div>
+      <div class="spot-desc">${s.desc}</div>
+      <div class="spot-meta">
+        ${s.tags.map(t => `<span class="spot-tag tag-${t}">${{culture:'🏯文化',nature:'🌿自然',shop:'🛍️購物',free:'🆓免費'}[t]||t}</span>`).join('')}
+        <span class="spot-cost">${s.costLabel}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleSpot(id) {
+  if(selected.has(id)) { selected.delete(id); } else { selected.add(id); }
+  const card = document.getElementById('sc-'+id);
+  if(card) card.classList.toggle('selected', selected.has(id));
+  updateSelBar();
+  showToast(selected.has(id) ? '✓ 已加入行程' : '✕ 已從行程移除');
+}
+
+function updateSelBar() {
+  const bar = document.getElementById('sel-bar');
+  const count = selected.size;
+  document.getElementById('sel-count').textContent = count;
+  const cost = [...selected].reduce((sum,id) => {
+    const s = spots.find(x=>x.id===id); return sum + (s?s.cost:0);
+  }, 0);
+  document.getElementById('sel-cost').textContent = `¥${cost.toLocaleString()}`;
+  bar.classList.toggle('show', count > 0);
+}
+
+function filterSpots(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSpots(cat);
+}
+
+// ── RENDER DAYS ──
+function renderDays() {
+  const planner = document.getElementById('day-planner');
+  planner.innerHTML = myDays.map(d => `
+    <div class="day-column">
+      <div class="day-header">
+        <div class="day-title-sm">${d.title}</div>
+        <div class="day-num-badge">DAY ${d.day} · ${d.tag}</div>
+      </div>
+      <div class="slot-list">
+        ${d.items.length === 0
+          ? '<div class="slot-empty">尚未加入行程</div>'
+          : d.items.map((it,i) => `
+            <div class="time-slot">
+              <span class="slot-time">${it.time}</span>
+              <div class="slot-dot"></div>
+              <div class="slot-content">
+                <div class="slot-name">${it.name}</div>
+                <div class="slot-note">${it.note}</div>
+              </div>
+              <button class="slot-remove" onclick="removeSlot(${d.day-1},${i})" title="移除">✕</button>
+            </div>
+          `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function removeSlot(dayIdx, itemIdx) {
+  myDays[dayIdx].items.splice(itemIdx,1);
+  renderDays();
+  showToast('✕ 已從行程移除');
+}
+
+function resetDays() {
+  myDays = JSON.parse(JSON.stringify(dayData));
+  renderDays();
+  showToast('✓ 行程已重設');
+}
+
+// ── RENDER FOOD ──
+function renderFood(cat='all') {
+  const grid = document.getElementById('food-grid');
+  const filtered = cat==='all' ? foods : foods.filter(f=>f.cat===cat);
+  grid.innerHTML = filtered.map(f => `
+    <div class="food-card">
+      <div class="food-thumb">${f.emoji}</div>
+      <div class="food-info">
+        <div class="food-name">${f.name}</div>
+        <div class="food-loc">${f.loc}</div>
+        <div class="food-desc">${f.desc}</div>
+        <div class="food-footer">
+          <span class="food-price">${f.price}</span>
+          <span class="food-rating">${f.rating}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterFood(cat, btn) {
+  document.querySelectorAll('.food-cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFood(cat);
+}
+
+// ── BUDGET ──
+function calcBudget() {
+  const days = +document.getElementById('days-slider').value;
+  const hotel = +document.getElementById('hotel-select').value;
+  const food = +document.getElementById('food-slider').value;
+  const trans = +document.getElementById('trans-slider').value;
+  const ticket = +document.getElementById('ticket-slider').value;
+  const shop = +document.getElementById('shop-slider').value;
+
+  document.getElementById('days-val').textContent = days + ' 天';
+  document.getElementById('food-val').textContent = '¥' + food.toLocaleString();
+  document.getElementById('trans-val').textContent = '¥' + trans.toLocaleString();
+  document.getElementById('ticket-val').textContent = '¥' + ticket.toLocaleString();
+  document.getElementById('shop-val').textContent = '¥' + shop.toLocaleString();
+
+  const hotelTotal = hotel * days;
+  const foodTotal = food * days;
+  const transTotal = trans * days;
+  const total = hotelTotal + foodTotal + transTotal + ticket + shop;
+
+  document.getElementById('r-hotel').textContent = '¥' + hotelTotal.toLocaleString();
+  document.getElementById('r-food').textContent = '¥' + foodTotal.toLocaleString();
+  document.getElementById('r-trans').textContent = '¥' + transTotal.toLocaleString();
+  document.getElementById('r-ticket').textContent = '¥' + ticket.toLocaleString();
+  document.getElementById('r-shop').textContent = '¥' + shop.toLocaleString();
+  document.getElementById('r-total').textContent = '¥' + total.toLocaleString();
+  document.getElementById('r-twd').textContent = '約 NT$ ' + Math.round(total * 0.22).toLocaleString();
+}
+
+// ── MY PLAN ──
+function renderMyPlan() {
+  const wrap = document.getElementById('my-plan-content');
+  const selSpots = spots.filter(s=>selected.has(s.id));
+
+  if(selSpots.length === 0 && myDays.every(d=>d.items.length===0)) {
+    wrap.innerHTML = `
+      <div class="empty-plan">
+        <div class="big">🗺️</div>
+        <div>還沒有選擇任何景點哦！</div>
+        <div style="margin-top:0.5rem;font-size:0.78rem">前往「景點選擇」點選你想去的地方</div>
+      </div>`;
+    return;
+  }
+
+  const totalCost = selSpots.reduce((s,sp)=>s+sp.cost,0);
+
+  wrap.innerHTML = `
+    ${selSpots.length > 0 ? `
+      <div class="my-day-block">
+        <div class="my-day-head">⭐ 已選景點（${selSpots.length}個）<span style="font-family:'Space Mono',monospace;font-size:0.75rem">總費用 ¥${totalCost.toLocaleString()}</span></div>
+        <div class="my-day-body">
+          ${selSpots.map(s=>`
+            <div class="my-item">
+              <span class="my-icon">${s.emoji}</span>
+              <span class="my-name">${s.name} <span style="font-size:0.72rem;color:var(--muted);">· ${s.area}</span></span>
+              <span class="my-cost">${s.costLabel}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    ${myDays.map(d=>`
+      <div class="my-day-block">
+        <div class="my-day-head">Day ${d.day} · ${d.title}<span style="font-size:0.72rem;opacity:0.6">${d.tag}</span></div>
+        <div class="my-day-body">
+          ${d.items.length===0
+            ? '<div style="padding:1rem 1.5rem;color:var(--muted);font-size:0.82rem">尚未安排行程</div>'
+            : d.items.map(it=>`
+              <div class="my-item">
+                <span class="my-icon">🕐</span>
+                <span class="my-name">${it.time} ${it.name}</span>
+                <span style="font-size:0.72rem;color:var(--muted)">${it.note}</span>
+              </div>
+            `).join('')}
+        </div>
+      </div>
+    `).join('')}
+
+    <div style="text-align:center;margin-top:1rem">
+      <button class="share-btn" onclick="printPlan()">🖨️ 列印 / 儲存行程</button>
+    </div>
+  `;
+}
+
+function printPlan() {
+  window.print();
+}
+
+// ── TAB SWITCH ──
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  const idx = ['spots','itinerary','food','budget','myplan'].indexOf(id);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  if(id==='myplan') renderMyPlan();
+  if(id==='itinerary') renderDays();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateTab(id){ if(id==='myplan') renderMyPlan(); }
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+// ── INIT ──
+renderSpots();
+renderFood();
+calcBudget();
+</script>
+
+</body>
+</html>
